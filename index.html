@@ -978,3 +978,77 @@ renderBoli();
   const oKd=renderKPatti;renderKPatti=function(){oKd();fixDemoSlip('kSlip');};
 })();
 </script>
+<script>
+(function(){
+  const D_KEY='mandi_demo_v1';
+  if(!localStorage.getItem(D_KEY)){
+    const td=new Date().toISOString().split('T')[0];
+    const sampleDB=[
+      {id:101,d:td,k:'रमेश पाटील (डेमो)',v:'संतोष ट्रेडर्स (डेमो)',m:'सीताफळ',c:5,w:80,r:40,a:3200},
+      {id:102,d:td,k:'सुरेश शिंदे (डेमो)',v:'कॅश',m:'डाळिंब',c:4,w:60,r:70,a:4200},
+      {id:103,d:td,k:'रमेश पाटील (डेमो)',v:'गणेश फ्रुट्स (डेमो)',m:'पेरू',c:6,w:90,r:30,a:2700}
+    ];
+    if(typeof db!=='undefined'){db.length=0;sampleDB.forEach(x=>db.push(x));}
+    if(typeof ac!=='undefined'){ac.length=0;ac.push({t:'k',n:'रमेश पाटील (डेमो)',b:0},{t:'v',n:'संतोष ट्रेडर्स (डेमो)',b:1500});}
+    if(typeof ld!=='undefined'){ld.length=0;}
+    if(typeof sv==='function')sv();
+    localStorage.setItem(D_KEY,'1');
+  }
+
+  document.title='डेमो फ्रुट कंपनी (मंडी सॉफ्टवेयर)';
+  const h1=document.querySelector('.hd h1');
+  if(h1)h1.innerText='डेमो फ्रुट कंपनी (मंडी डेमो)';
+  const sub=document.querySelector('.hd p');
+  if(sub)sub.innerText='फ्रुट मार्केट यार्ड, शॉप नं. ०१, नाशिक - ४२२००३ | मो.: 9800000000';
+
+  document.querySelectorAll('img').forEach(img=>{
+    if(img.src&&img.src.includes('logo.png'))img.style.display='none';
+  });
+
+  const cleanText=str=>{
+    return str
+      .replace(/नॅशनल फ्रुट कंपनी/g,'डेमो फ्रुट कंपनी')
+      .replace(/National Fruit Company/gi,'Demo Fruit Company')
+      .replace(/एस\.\s*बी\.\s*बागवान/g,'डेमो मंडी मालक')
+      .replace(/जावेद बागवान:\s*\d+/g,'संपर्क १: 9800000001')
+      .replace(/जमील बागवान:\s*\d+/g,'संपर्क २: 9800000002')
+      .replace(/आबिद बागवान:\s*\d+/g,'संपर्क ३: 9800000003')
+      .replace(/शॉप नं\.\s*६३/g,'शॉप नं. ०१')
+      .replace(/आर\.टी\.ओ\.\s*समोर,\s*पेठरोड,\s*पंचवटी/g,'मेन रोड, मार्केट यार्ड');
+  };
+
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);
+  let node;
+  while(node=walker.nextNode()){
+    if(node.nodeValue.trim())node.nodeValue=cleanText(node.nodeValue);
+  }
+
+  const origDraw=window.drawHeader;
+  if(typeof origDraw==='function'){
+    window.drawHeader=function(ctx,im,h){
+      origDraw(ctx,new Image(),h);
+      ctx.fillStyle='#ffffff';
+      ctx.fillRect(22,18,676,144);
+      ctx.fillStyle='#15803d';ctx.font='bold 15px sans-serif';
+      ctx.textAlign='left';ctx.fillText('संपर्क: डेमो मंडी मालक',28,42);
+      ctx.textAlign='center';ctx.fillText('Subject to Nashik Jurisdiction (DEMO)',360,42);
+      ctx.textAlign='right';ctx.fillText('रजि. फ्रुट मर्चंट',692,42);
+      ctx.fillStyle='#0f172a';ctx.font='bold 17px sans-serif';
+      ctx.textAlign='left';ctx.fillText('संपर्क १: 9800000001',28,72);
+      ctx.textAlign='center';ctx.fillText('संपर्क २: 9800000002',360,72);
+      ctx.textAlign='right';ctx.fillText('संपर्क ३: 9800000003',692,72);
+      ctx.fillStyle='#15803d';ctx.font='bold 38px sans-serif';ctx.textAlign='center';
+      ctx.fillText('डेमो फ्रुट कंपनी',360,122);
+      ctx.fillStyle='#b45309';ctx.font='bold 20px sans-serif';
+      ctx.fillText('फ्रुट मर्चंट अँड कमिशन एजंट (DEMO VERSION)',360,152);
+      ctx.fillStyle='#15803d';ctx.fillRect(20,168,680,34);
+      ctx.fillStyle='#fef9c3';ctx.font='bold 15px sans-serif';
+      ctx.fillText('फ्रुट मार्केट यार्ड, शॉप नं. ०१, मेन रोड, नाशिक - ४२२००३',360,190);
+    };
+  }
+
+  if(typeof ren==='function')ren();
+})();
+</script>
+</body>
+</html>
