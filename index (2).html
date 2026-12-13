@@ -954,3 +954,17 @@ renderBoli();
 })();
 </script>
 
+<script>
+(function(){
+  const makeDemo=()=>{
+    document.body.innerHTML=document.body.innerHTML
+      .replace(/नॅशनल फ्रुट कंपनी/g,'डेमो फ्रुट कंपनी')
+      .replace(/NFC नाशिक/g,'मंडी डेमो')
+      .replace(/एस\. बी\. बागवान/g,'डेमो मालक')
+      .replace(/जावेद बागवान: \d+/g,'संपर्क १: 9800000001')
+      .replace(/जमील बागवान: \d+/g,'संपर्क २: 9800000002')
+      .replace(/आबिद बागवान: \d+/g,'संपर्क ३: 9800000003');
+  };
+  setTimeout(makeDemo,200);
+})();
+</script>
