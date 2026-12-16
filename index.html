@@ -1513,3 +1513,97 @@ renderBoli();
   if(saved!=='mr')setTimeout(()=>applyLang(saved),300);
 })();
 </script>
+<script>
+(function(){
+  const bTab=document.getElementById('tab-boli');
+  if(!bTab||window._demoPro4Pack)return;
+  window._demoPro4Pack=true;
+
+  // १. स्मार्ट तारीख लॉक + '📅 आज' शॉर्टकट बटण
+  const dInp=bTab.querySelector('input[type="date"]');
+  let lockedDate='';
+  if(dInp&&!document.getElementById('btnTodayDate')){
+    const tBtn=document.createElement('button');
+    tBtn.type='button';tBtn.id='btnTodayDate';tBtn.innerText='📅 आज';
+    tBtn.style.cssText='background:#0b4f32;color:#fff;border:none;border-radius:6px;padding:6px 9px;font-size:11px;font-weight:800;margin-left:5px;cursor:pointer';
+    dInp.parentElement.appendChild(tBtn);
+    dInp.addEventListener('change',()=>{lockedDate=dInp.value;});
+    tBtn.onclick=()=>{dInp.value=new Date().toISOString().slice(0,10);lockedDate='';dInp.dispatchEvent(new Event('change'));};
+  }
+
+  // २. बोली सर्च व फिल्टर बार (सर्व | वजन भाव | कॅरेट भाव)
+  const cards=bTab.querySelectorAll('.cd'),listCard=cards[cards.length-1];
+  if(listCard&&!document.getElementById('boliFilterBox')){
+    const fBox=document.createElement('section');fBox.id='boliFilterBox';
+    fBox.style.cssText='background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;padding:7px;margin-bottom:8px';
+    fBox.innerHTML='<p style="display:flex;gap:5px;margin:0 0 6px"><input type="text" id="bfSearchInp" placeholder="🔍 किसान, व्यापारी किंवा फळ शोधा..." style="flex:1;padding:6px 8px;border:1.5px solid #0b4f32;border-radius:6px;font-size:12px;font-weight:700;background:#fff"><button type="button" id="bfClearBtn" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:0 10px;font-size:11px;font-weight:800">✖</button></p><p style="display:flex;gap:5px;margin:0"><button type="button" data-bf-mode="all" style="flex:1;background:#0b4f32;color:#fff;border:none;padding:5px;border-radius:5px;font-size:11px;font-weight:800">सर्व बोली</button><button type="button" data-bf-mode="kg" style="flex:1;background:#e2e8f0;color:#0f172a;border:none;padding:5px;border-radius:5px;font-size:11px;font-weight:800">⚖️ वजन भाव</button><button type="button" data-bf-mode="box" style="flex:1;background:#e2e8f0;color:#0f172a;border:none;padding:5px;border-radius:5px;font-size:11px;font-weight:800">📦 कॅरेट भाव</button></p>';
+    listCard.prepend(fBox);
+
+    let curMode='all';const sInp=document.getElementById('bfSearchInp');
+    const runBoliFilter=()=>{
+      const q=(sInp.value||'').trim().toLowerCase();
+      fBox.querySelectorAll('button[data-bf-mode]').forEach(b=>{
+        const act=b.getAttribute('data-bf-mode')===curMode;
+        b.style.background=act?'#0b4f32':'#e2e8f0';b.style.color=act?'#fff':'#0f172a';
+      });
+      listCard.querySelectorAll('tr, .boli-item, div[style*="border-bottom"]').forEach(row=>{
+        if(row.closest('#boliFilterBox')||row.querySelector('th'))return;
+        const txt=(row.innerText||'').toLowerCase();if(!txt.includes('₹'))return;
+        const matchTxt=!q||txt.includes(q);
+        const isBox=txt.includes('कॅरेट भाव')||txt.includes('box')||/0\.0\s*kg/i.test(txt);
+        const matchMode=curMode==='all'||(curMode==='box'&&isBox)||(curMode==='kg'&&!isBox);
+        row.style.display=(matchTxt&&matchMode)?'':'none';
+      });
+    };
+    sInp.addEventListener('input',runBoliFilter);
+    document.getElementById('bfClearBtn').onclick=()=>{sInp.value='';curMode='all';runBoliFilter();};
+    fBox.querySelectorAll('button[data-bf-mode]').forEach(b=>{b.onclick=()=>{curMode=b.getAttribute('data-bf-mode');runBoliFilter();};});
+  }
+
+  // ३. रिकाम्या बॉक्सवर Backspace दाबताच आपोआप मागच्या बॉक्सवर जाणे
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Backspace')return;
+    const el=document.activeElement;
+    if(!el||!['INPUT','SELECT'].includes(el.tagName)||el.type==='date'||el.type==='file')return;
+    if((el.value||'')===''){
+      const fields=[...document.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not([type="date"]), select')].filter(f=>f.offsetParent!==null&&!f.disabled);
+      const idx=fields.indexOf(el);
+      if(idx>0){e.preventDefault();fields[idx-1].focus();}
+    }
+  });
+
+  // ४. समान किसान-माल-भावाची बोली आपोआप प्लस (Auto-Merge) + डबल एंट्री अलर्ट
+  const origAdd=window.addBoli;
+  if(typeof origAdd==='function'){
+    window.addBoli=function(){
+      const keep=lockedDate||(dInp?dInp.value:'');
+      const kInp=bTab.querySelector('input[placeholder*="किसान"]');
+      const vInp=bTab.querySelector('input[placeholder*="व्यापारी"]');
+      const fInp=bTab.querySelector('input[placeholder*="फळ"]');
+      const cInp=bTab.querySelector('input[placeholder*="कॅरेट"]');
+      const wInp=bTab.querySelector('input[placeholder*="वजन"]');
+      const rInp=bTab.querySelector('input[placeholder*="भाव"]');
+      const k=(kInp?kInp.value:'').trim(),v=(vInp?vInp.value:'').trim(),f=(fInp?fInp.value:'').trim();
+      const c=Number(cInp?cInp.value:0)||0,w=Number(wInp?wInp.value:0)||0,r=Number(rInp?rInp.value:0)||0;
+
+      if(typeof entries!=='undefined'&&k&&r>0){
+        const match=entries.find(e=>e.d===keep&&(e.k||'').trim().toLowerCase()===k.toLowerCase()&&(e.v||'').trim().toLowerCase()===v.toLowerCase()&&(e.f||'').trim().toLowerCase()===f.toLowerCase()&&Number(e.r||0)===r);
+        if(match){
+          const ans=confirm(`🔄 "${k}" यांची आजची ही बोली आधीच नोंदवलेली आहे:\n• आधीची नोंद: ${match.c||0} कॅ. | ${match.w||0} Kg (भाव ₹${r})\n• नवीन नोंद: ${c} कॅ. | ${w} Kg\n\n👉 मागील बोलीत प्लस (एकत्र) करण्यासाठी OK दाबा.\n👉 चूकून डबल दाबले असल्यास Cancel दाबा.`);
+          if(!ans)return;
+          match.c=(Number(match.c)||0)+c;
+          match.w=Math.round(((Number(match.w)||0)+w)*100)/100;
+          if(cInp)cInp.value='';if(wInp)wInp.value='';if(rInp)rInp.value='';
+          if(typeof saveAll==='function')saveAll();
+          if(typeof renderBoli==='function')renderBoli();
+          if(keep&&dInp)dInp.value=keep;
+          alert(`✅ "${k}" यांची बोली मागील नोंदीत प्लस झाली!`);
+          return;
+        }
+      }
+      origAdd.apply(this,arguments);
+      if(keep&&dInp)dInp.value=keep;
+    };
+  }
+})();
+</script>
