@@ -1450,3 +1450,66 @@ renderBoli();
   window.addEventListener('beforeunload', backupAllKeys);
 })();
 </script>
+<script>
+(function(){
+  const hd=document.querySelector('.hd');
+  if(!hd||document.getElementById('langBarBox'))return;
+
+  hd.insertAdjacentHTML('beforeend','<div id="langBarBox" style="display:flex;gap:4px;margin-left:auto;margin-right:6px"><button type="button" data-lg="mr" style="background:#fff;color:#0b4f32;border:none;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:900;cursor:pointer">मराठी</button><button type="button" data-lg="hi" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid #fff;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer">हिंदी</button><button type="button" data-lg="en" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid #fff;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer">EN</button></div>');
+
+  const dict={
+    '१. बोली / स्कॅन':{hi:'१. बोली / स्कैन',en:'1. Auction / Scan'},
+    '२. व्यापारी पट्टी':{hi:'२. व्यापारी बिल',en:'2. Buyer Bill'},
+    '३. किसान पट्टी':{hi:'३. किसान पट्टी',en:'3. Farmer Patti'},
+    '४. रोकड / खाते':{hi:'४. रोकड़ / खाते',en:'4. Cash / Ledger'},
+    '५. हजेरी / स्टाफ':{hi:'५. हाजिरी / स्टाफ',en:'5. Staff Attendance'},
+    '६. बॅकअप / डेटा':{hi:'६. बैकअप / डेटा',en:'6. Backup / Data'},
+    'सेटिंग':{hi:'सेटिंग',en:'Settings'},
+    'नवीन बोली नोंद':{hi:'नई बोली एंट्री',en:'New Auction Entry'},
+    '+ बोली जोडा':{hi:'+ बोली जोड़ें',en:'+ Add Entry'},
+    'आजची बोली यादी':{hi:'आज की बोली सूची',en:"Today's Entries"},
+    'वजन भाव':{hi:'वजन भाव',en:'By Weight'},
+    'कॅरेट/बॉक्स भाव':{hi:'कैरेट/बॉक्स भाव',en:'By Crate/Box'},
+    'किसान नाव':{hi:'किसान का नाम',en:'Farmer Name'},
+    'व्यापारी नाव (उदा. कॅश)':{hi:'व्यापारी का नाम (उदा. कैश)',en:'Buyer Name (e.g. Cash)'},
+    'फळ / माल (उदा. डाळिंब)':{hi:'फल / माल (उदा. अनार)',en:'Fruit / Item'},
+    'कॅरेट':{hi:'कैरेट',en:'Crates'},
+    'वजन (Kg)':{hi:'वजन (Kg)',en:'Weight (Kg)'},
+    'भाव (₹)':{hi:'भाव (₹)',en:'Rate (₹)'}
+  };
+
+  const applyLang=(lang)=>{
+    localStorage.setItem('demo_lang',lang);
+    document.querySelectorAll('#langBarBox button').forEach(b=>{
+      const act=b.getAttribute('data-lg')===lang;
+      b.style.background=act?'#fff':'rgba(255,255,255,0.2)';
+      b.style.color=act?'#0b4f32':'#fff';
+    });
+
+    document.querySelectorAll('button, h2, h3, b, span, div').forEach(el=>{
+      if(el.children.length>0)return;
+      const cur=(el.innerText||'').trim();
+      if(!el.dataset.origMr && dict[cur])el.dataset.origMr=cur;
+      const base=el.dataset.origMr;
+      if(base && dict[base]){
+        el.innerText=lang==='mr'?base:(dict[base][lang]||base);
+      }
+    });
+
+    document.querySelectorAll('input[placeholder]').forEach(inp=>{
+      const cur=inp.getAttribute('placeholder')||'';
+      if(!inp.dataset.origMr && dict[cur])inp.dataset.origMr=cur;
+      const base=inp.dataset.origMr;
+      if(base && dict[base]){
+        inp.setAttribute('placeholder',lang==='mr'?base:(dict[base][lang]||base));
+      }
+    });
+  };
+
+  document.querySelectorAll('#langBarBox button').forEach(b=>{
+    b.onclick=()=>applyLang(b.getAttribute('data-lg'));
+  });
+  const saved=localStorage.getItem('demo_lang')||'mr';
+  if(saved!=='mr')setTimeout(()=>applyLang(saved),300);
+})();
+</script>
