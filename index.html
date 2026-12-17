@@ -1849,3 +1849,55 @@ renderBoli();
   setTimeout(runFullLang,650);
 })();
 </script>
+<script>
+(function(){
+  // १. गोल्डन व देशी सीताफळ बटण जोडा + चुकीचे 'टॉगफल' लपवा
+  const fInp=document.querySelector('#tab-boli input[placeholder*="फळ"]');
+  let chipBox=null;
+  document.querySelectorAll('#tab-boli button, #tab-boli span').forEach(el=>{
+    const t=(el.innerText||'').trim();
+    if(t.includes('टॉगफल')||t==='सिताफळ')el.style.display='none';
+    if(t==='सीताफळ')chipBox=el.parentElement;
+  });
+  if(fInp&&chipBox&&!document.getElementById('btnGoldenSitafal')){
+    ['गोल्डन सीताफळ','देशी सीताफळ'].forEach((nm,i)=>{
+      const b=document.createElement('button');b.type='button';if(i===0)b.id='btnGoldenSitafal';b.innerText=nm;
+      b.style.cssText='background:#fefce8;color:#854d0e;border:1px solid #eab308;border-radius:14px;padding:4px 9px;font-size:11px;font-weight:700;margin:2px;cursor:pointer';
+      b.onclick=()=>{fInp.value=nm;fInp.dispatchEvent(new Event('input'));};chipBox.appendChild(b);
+    });
+  }
+
+  // २. नावातील जादा स्पेस साफ करा
+  const origSave=window.saveAll;
+  if(typeof origSave==='function'&&!window._cleanHook){
+    window._cleanHook=true;
+    window.saveAll=function(){
+      if(typeof entries!=='undefined'&&Array.isArray(entries)){
+        entries.forEach(e=>{
+          if(e.k)e.k=e.k.replace(/\s+/g,' ').trim();
+          if(e.v)e.v=e.v.replace(/\s+/g,' ').trim();
+          if(e.f)e.f=e.f.replace(/\s+/g,' ').trim();
+        });
+      }
+      origSave.apply(this,arguments);
+    };
+  }
+
+  // ३. अचूक A5 सेंटर वॉटरमार्क प्रिंट
+  const cleanPrintNow=()=>{
+    const pArea=document.getElementById('printArea');
+    if(!pArea||!pArea.innerHTML.trim()){alert('⚠️ आधी पट्टी तयार करा, मग प्रिंट दाबा!');return;}
+    const w=window.open('','_blank','width=700,height=900');
+    if(!w){window.print();return;}
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>MandiDemo Print</title><style>@page{size:A5 portrait;margin:4mm!important}html,body{font-family:sans-serif;margin:0;padding:3mm;background:#fff;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}#printWrap{position:relative;width:100%}#printWrap img[src*="logo"],#printWrap img[style*="opacity"],#printWrap .wm{position:absolute!important;top:52%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:210px!important;opacity:.16!important;pointer-events:none!important;z-index:0!important}table{width:100%!important;border-collapse:collapse!important;position:relative;z-index:1}th,td{border:1px solid #333;padding:5px;font-size:12px;background:transparent!important}th{background:#e6f4ea!important}.no-print,button{display:none!important}</style></head><body><div id="printWrap">${pArea.innerHTML}</div><script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script></body></html>`);
+    w.document.close();
+  };
+  document.addEventListener('click',function(e){
+    const btn=e.target.closest('button');if(!btn)return;
+    const txt=(btn.innerText||'').trim();
+    if((txt.includes('प्रिंट')||txt.includes('Print'))&&btn.id!=='btnPrintVasuli'){
+      e.preventDefault();e.stopImmediatePropagation();cleanPrintNow();
+    }
+  },true);
+})();
+</script>
