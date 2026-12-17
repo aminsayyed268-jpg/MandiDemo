@@ -1643,3 +1643,55 @@ renderBoli();
   });
 })();
 </script>
+<style>
+@media print {
+  @page { size: A5 portrait; margin: 4mm; }
+  html, body { height: auto !important; margin: 0 !important; padding: 0 !important; }
+  #printArea { width: 100% !important; max-width: 100% !important; page-break-after: avoid !important; break-inside: avoid !important; }
+}
+</style>
+<script>
+(function(){
+  // १. गोल्डन सीताफळ आणि देशी सीताफळ बटणे जोडा
+  const fInp=document.querySelector('#tab-boli input[placeholder*="फळ"]');
+  if(fInp&&!document.getElementById('btnGoldenSitafal')){
+    let chipBox=null;
+    document.querySelectorAll('#tab-boli button, #tab-boli span').forEach(el=>{
+      if((el.innerText||'').trim()==='सीताफळ')chipBox=el.parentElement;
+    });
+    if(chipBox){
+      ['गोल्डन सीताफळ','देशी सीताफळ'].forEach((nm,i)=>{
+        const b=document.createElement('button');
+        b.type='button';if(i===0)b.id='btnGoldenSitafal';b.innerText=nm;
+        b.style.cssText='background:#fefce8;color:#854d0e;border:1px solid #eab308;border-radius:14px;padding:4px 9px;font-size:11px;font-weight:700;margin:2px;cursor:pointer';
+        b.onclick=()=>{fInp.value=nm;fInp.dispatchEvent(new Event('input'));};
+        chipBox.appendChild(b);
+      });
+    }
+  }
+
+  // २. नावातील जादा रिकामी जागा (Space) आपोआप साफ करा जेणेकरून पट्टीवर सर्व बोल्या येतील
+  if(typeof entries!=='undefined'&&Array.isArray(entries)){
+    let ch=false;
+    entries.forEach(e=>{
+      const k=(e.k||'').replace(/\s+/g,' ').trim(),v=(e.v||'').replace(/\s+/g,' ').trim(),f=(e.f||'').replace(/\s+/g,' ').trim();
+      if(e.k!==k){e.k=k;ch=true;}if(e.v!==v){e.v=v;ch=true;}if(e.f!==f){e.f=f;ch=true;}
+    });
+    if(ch&&typeof saveAll==='function')saveAll();
+  }
+  const origSave=window.saveAll;
+  if(typeof origSave==='function'&&!window._cleanHook){
+    window._cleanHook=true;
+    window.saveAll=function(){
+      if(typeof entries!=='undefined'&&Array.isArray(entries)){
+        entries.forEach(e=>{
+          if(e.k)e.k=e.k.replace(/\s+/g,' ').trim();
+          if(e.v)e.v=e.v.replace(/\s+/g,' ').trim();
+          if(e.f)e.f=e.f.replace(/\s+/g,' ').trim();
+        });
+      }
+      origSave.apply(this,arguments);
+    };
+  }
+})();
+</script>
