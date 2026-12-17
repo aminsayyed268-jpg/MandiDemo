@@ -1901,3 +1901,126 @@ renderBoli();
   },true);
 })();
 </script>
+<script>
+(function(){
+  const bTab=document.getElementById('tab-boli');
+  const kTab=document.getElementById('tab-kisan');
+  if(!bTab||window._demoFinalCombo)return;
+  window._demoFinalCombo=true;
+
+  // १. अनेक बोल्या एकाच वेळी निवडून डिलीट करण्याचे बटण (Select & Delete)
+  const fBox=document.getElementById('boliFilterBox');
+  if(fBox&&!document.getElementById('btnBulkDelBoli')){
+    fBox.insertAdjacentHTML('beforeend','<div style="display:flex;gap:6px;margin-top:6px"><button type="button" id="btnSelAllBoli" style="flex:1;background:#334155;color:#fff;border:none;padding:6px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer">☑️ सर्व निवडा</button><button type="button" id="btnBulkDelBoli" style="flex:1.4;background:#dc2626;color:#fff;border:none;padding:6px;border-radius:5px;font-size:11px;font-weight:800;cursor:pointer">🗑️ निवडलेल्या बोल्या डिलीट करा</button></div>');
+
+    const attachChecks=()=>{
+      const cards=bTab.querySelectorAll('.cd'),listCard=cards[cards.length-1];
+      if(!listCard)return;
+      listCard.querySelectorAll('tr, .boli-item, div[style*="border-bottom"]').forEach(row=>{
+        if(row.closest('#boliFilterBox')||row.querySelector('th')||row.querySelector('.b-chk'))return;
+        if(!(row.innerText||'').includes('₹'))return;
+        const chk=document.createElement('input');
+        chk.type='checkbox';chk.className='b-chk';
+        chk.style.cssText='width:16px;height:16px;margin-right:6px;accent-color:#dc2626;vertical-align:middle;cursor:pointer';
+        row.prepend(chk);
+      });
+    };
+    setInterval(attachChecks,700);
+
+    document.getElementById('btnSelAllBoli').onclick=()=>{
+      const chks=[...bTab.querySelectorAll('.b-chk')].filter(c=>c.offsetParent!==null);
+      const allOn=chks.length&&chks.every(c=>c.checked);
+      chks.forEach(c=>c.checked=!allOn);
+    };
+
+    document.getElementById('btnBulkDelBoli').onclick=()=>{
+      const rows=[...bTab.querySelectorAll('.b-chk:checked')].map(c=>c.parentElement);
+      if(!rows.length){alert('⚠️ आधी डिलीट करायच्या बोल्यांसमोर टिक (☑️) करा!');return;}
+      if(!confirm(`⚠️ निवडलेल्या ${rows.length} बोल्या कायमच्या डिलीट करायच्या का?`))return;
+      if(typeof entries!=='undefined'&&Array.isArray(entries)){
+        rows.forEach(r=>{
+          const txt=(r.innerText||'').replace(/\s+/g,' ');
+          const idx=entries.findIndex(e=>e.k&&txt.includes(e.k)&&txt.includes(String(e.r||''))&&txt.includes(String(e.c||'')));
+          if(idx>-1)entries.splice(idx,1);
+        });
+        if(typeof saveAll==='function')saveAll();
+        if(typeof renderBoli==='function')renderBoli();
+        alert(`✅ ${rows.length} बोल्या एकाच वेळी डिलीट झाल्या!`);
+      }
+    };
+  }
+
+  // २. ३. किसान पट्टीमध्ये सर्व दिवसांचा तारीखवार हिशोब + १-क्लिक Auto-Merge महा-पट्टी
+  const kSel=kTab?kTab.querySelector('select'):null;
+  if(kSel&&!document.getElementById('kisanFullHistoryCard')){
+    kSel.parentElement.insertAdjacentHTML('afterend',`
+      <div id="kisanFullHistoryCard" style="background:#f0fdf4;border:1.5px solid #16a34a;border-radius:8px;padding:8px;margin:8px 0">
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button type="button" id="btnShowKisanDates" style="flex:1;background:#0b4f32;color:#fff;border:none;padding:7px 8px;border-radius:6px;font-size:11.5px;font-weight:800;cursor:pointer">📋 सर्व दिवसांचा तारीखवार हिशोब पहा</button>
+          <button type="button" id="btnAutoMergeKisanPatti" style="flex:1;background:#2563eb;color:#fff;border:none;padding:7px 8px;border-radius:6px;font-size:11.5px;font-weight:800;cursor:pointer">✨ सर्व दिवस एकत्र करून पट्टी बनवा</button>
+        </div>
+        <div id="kisanDateWiseBox" style="display:none;margin-top:8px;background:#fff;border:1px solid #bbf7d0;border-radius:6px;padding:6px;max-height:260px;overflow:auto"></div>
+      </div>
+    `);
+
+    const getKisanEntries=(kName)=>{
+      if(typeof entries==='undefined'||!Array.isArray(entries))return [];
+      return entries.filter(e=>(e.k||'').trim().toLowerCase()===kName.trim().toLowerCase())
+        .sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+    };
+
+    document.getElementById('btnShowKisanDates').onclick=function(){
+      const kName=(kSel.value||'').trim();
+      const box=document.getElementById('kisanDateWiseBox');
+      if(!kName){alert('⚠️ आधी वरच्या यादीतून किसान निवडा!');return;}
+      const list=getKisanEntries(kName);
+      if(!list.length){alert('⚠️ या किसानची कोणतीही बोली नोंद सापडली नाही!');return;}
+      let totC=0,totW=0,totAmt=0;
+      const rows=list.map(e=>{
+        const c=Number(e.c)||0,w=Number(e.w)||0,r=Number(e.r)||0;
+        const amt=Math.round((e.boxMode?c:w)*r);
+        totC+=c;totW+=w;totAmt+=amt;
+        return `<tr style="border-bottom:1px solid #e2e8f0"><td style="padding:4px;font-size:11px">${e.d||'-'}</td><td style="padding:4px;font-size:11px">${e.f||'-'}</td><td style="padding:4px;font-size:11px;text-align:center">${c}</td><td style="padding:4px;font-size:11px;text-align:center">${e.boxMode?'-':w}</td><td style="padding:4px;font-size:11px;text-align:right">₹${r}</td><td style="padding:4px;font-size:11px;text-align:right;font-weight:800">₹${amt.toLocaleString('en-IN')}</td></tr>`;
+      }).join('');
+      box.style.display='block';
+      box.innerHTML=`<div style="font-size:12px;font-weight:900;color:#0b4f32;margin-bottom:5px">📅 ${kName} — सर्व दिवसांचा सविस्तर तपशील (${list[0].d} ते ${list[list.length-1].d}):</div><table style="width:100%;border-collapse:collapse"><thead><tr style="background:#dcfce7;font-size:11px"><th style="padding:4px;text-align:left">तारीख</th><th style="padding:4px;text-align:left">माल</th><th style="padding:4px">कॅ.</th><th style="padding:4px">वजन</th><th style="padding:4px;text-align:right">भाव</th><th style="padding:4px;text-align:right">रक्कम</th></tr></thead><tbody>${rows}</tbody><tfoot><tr style="background:#f1f5f9;font-weight:900;font-size:11.5px"><td colspan="2" style="padding:5px">एकूण बेरीज</td><td style="padding:5px;text-align:center">${totC}</td><td style="padding:5px;text-align:center">${Math.round(totW*100)/100}</td><td></td><td style="padding:5px;text-align:right;color:#0b4f32">₹${totAmt.toLocaleString('en-IN')}</td></tr></tfoot></table>`;
+    };
+
+    document.getElementById('btnAutoMergeKisanPatti').onclick=function(){
+      const kName=(kSel.value||'').trim();
+      if(!kName){alert('⚠️ आधी वरच्या यादीतून किसान निवडा!');return;}
+      const list=getKisanEntries(kName);
+      if(!list.length){alert('⚠️ या किसानची कोणतीही बोली नोंद सापडली नाही!');return;}
+      const lastDate=list[list.length-1].d||new Date().toISOString().slice(0,10);
+      if(!confirm(`✨ "${kName}" यांच्या सर्व ${list.length} बोल्या एकत्र करून अंतिम पट्टी तयार करायची का?`))return;
+      const mergedMap={};
+      list.forEach(e=>{
+        const key=`${(e.f||'').trim()}|${Number(e.r)||0}|${e.boxMode?1:0}`;
+        if(!mergedMap[key])mergedMap[key]={...e,d:lastDate,c:0,w:0};
+        mergedMap[key].c+=(Number(e.c)||0);
+        mergedMap[key].w=Math.round((mergedMap[key].w+(Number(e.w)||0))*100)/100;
+      });
+      for(let i=entries.length-1;i>=0;i--){
+        if((entries[i].k||'').trim().toLowerCase()===kName.toLowerCase())entries.splice(i,1);
+      }
+      Object.values(mergedMap).forEach(m=>entries.unshift(m));
+      if(typeof saveAll==='function')saveAll();
+      if(typeof renderBoli==='function')renderBoli();
+      const genBtn=[...kTab.querySelectorAll('button')].find(b=>(b.innerText||'').includes('पट्टी पहा')||(b.innerText||'').includes('View')||(b.innerText||'').includes('पट्टी देखें'));
+      if(genBtn)genBtn.click();
+      alert(`✅ "${kName}" यांची अंतिम एकत्र पट्टी तयार झाली!`);
+    };
+  }
+
+  // ३. PIN टाकल्यावर थेट Enter ने लॉगिन
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter')return;
+    const el=document.activeElement;
+    if(el&&el.tagName==='INPUT'&&(el.type==='password'||(el.placeholder||'').toLowerCase().includes('pin')||(el.id||'').toLowerCase().includes('pin'))){
+      e.preventDefault();
+      const btn=(el.closest('div, form')||document).querySelector('button');
+      if(btn)btn.click();
+    }
+  });
+})();
+</script>
